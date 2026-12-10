@@ -37,10 +37,10 @@ participantes web e desktop na mesma sala.
   vendo (ninguém se ouve duas vezes). É somado à trilha do microfone — chega a todos, inclusive
   participantes web, sem renegociação — e continua indo com o microfone silenciado.
   Requer Windows 10 versão 2004 ou mais recente; em versões antigas a tela vai sem áudio
-- **Master do REAPER**: com o plugin VST3 "P2P Master Send" (projeto `p2p_vst`, JUCE) no FX da master,
-  o REAPER se conecta sozinho ao app (TCP local, porta 47800) e a master é somada à trilha enviada para a
-  sala, como o áudio do PC — chega a todos, inclusive web, e continua indo com o microfone silenciado.
-  O app anuncia "REAPER conectado"/"REAPER desconectado"
+- **Master do REAPER**: com o plugin VST3 [P2P Master Send](https://github.com/ericoamico/p2p-vst) (JUCE)
+  no FX da master, o REAPER se conecta sozinho ao app (TCP local, porta 47800) e a master é somada à trilha
+  enviada para a sala, como o áudio do PC — chega a todos, inclusive web, e continua indo com o microfone
+  silenciado. O app anuncia "REAPER conectado"/"REAPER desconectado". Veja [Plugin do REAPER](#plugin-do-reaper)
 - Mantém o PC acordado durante a chamada (equivalente ao Wake Lock)
 - **Atualização automática**: ao abrir, compara a versão local (`latest.json`, ao lado do exe) com a
   última release do GitHub. Se houver uma nova, mostra o aviso com "Baixar e atualizar": o app baixa
@@ -86,6 +86,19 @@ Para gerar o mesmo exe localmente:
 ```bash
 dotnet publish src/P2PCall.Client -c Release -o publish
 ```
+
+### Plugin do REAPER
+
+Para compartilhar a master do REAPER na sala (requer o P2P Call 1.0.7 ou mais recente):
+
+1. Baixe `P2P-Master-Send-VST3.zip` em
+   [Releases do P2P Master Send](https://github.com/ericoamico/p2p-vst/releases/latest) e descompacte a
+   pasta `P2P Master Send.vst3` em `C:\Program Files\Common Files\VST3\`.
+2. No REAPER: *Options → Preferences → Plug-ins → VST → Re-scan*.
+3. Adicione **P2P Master Send** no FX da master (de preferência como último plugin).
+4. Abra o P2P Call e entre na sala: o plugin conecta sozinho.
+
+Código e detalhes: [ericoamico/p2p-vst](https://github.com/ericoamico/p2p-vst).
 
 ## Executar
 
