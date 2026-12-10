@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _pendingScreenUpdates = [];
     private readonly DispatcherTimer _screenWatchdog = new() { Interval = TimeSpan.FromSeconds(1) };
     private AudioEngine? _audio;
+    private VstAudioBridge? _reaperBridge;
     private CallManager? _call;
     private bool _isMuted;
     private bool _syncingToggles;
@@ -64,7 +65,30 @@ public partial class MainWindow : Window
         ApplyCommandLine(Environment.GetCommandLineArgs());
         LoadMicrophones();
         LoadSpeakers();
+        StartReaperBridge();
         Loaded += async (_, _) => await CheckForUpdateAsync();
+    }
+
+    /// <summary>
+    /// Escuta o plugin "P2P Master Send" do REAPER desde a abertura do app; a master só vai
+    /// para a sala durante a chamada (somada no AudioEngine, como o áudio do PC).
+    /// </summary>
+    private void StartReaperBridge()
+    {
+        try
+        {
+            _reaperBridge = VstAudioBridge.Start();
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            // Outra cópia do app já está com a porta: o plugin manda para aquela.
+            return;
+        }
+        Closed += (_, _) => _reaperBridge?.Dispose();
+        _reaperBridge.ConnectionChanged += connected => Dispatcher.BeginInvoke(() =>
+            SetStatus(connected
+                ? "REAPER conectado: a master vai para a sala durante a chamada."
+                : "REAPER desconectado."));
     }
 
     /// <summary>Equivalente ao ?sala= da versão web: P2PCall.Client.exe --sala nome [--server url].</summary>
@@ -311,7 +335,7 @@ public partial class MainWindow : Window
 
         try
         {
-            _audio = new AudioEngine(SelectedBitrate) { IsMuted = MicClosed };
+            _audio = new AudioEngine(SelectedBitrate) { IsMuted = MicClosed, ReaperBridge = _reaperBridge };
             _audio.StartCapture(mic.DeviceNumber);
             _audio.StartPlayback(speaker.DeviceNumber);
 

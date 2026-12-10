@@ -37,6 +37,10 @@ participantes web e desktop na mesma sala.
   vendo (ninguém se ouve duas vezes). É somado à trilha do microfone — chega a todos, inclusive
   participantes web, sem renegociação — e continua indo com o microfone silenciado.
   Requer Windows 10 versão 2004 ou mais recente; em versões antigas a tela vai sem áudio
+- **Master do REAPER**: com o plugin VST3 "P2P Master Send" (projeto `p2p_vst`, JUCE) no FX da master,
+  o REAPER se conecta sozinho ao app (TCP local, porta 47800) e a master é somada à trilha enviada para a
+  sala, como o áudio do PC — chega a todos, inclusive web, e continua indo com o microfone silenciado.
+  O app anuncia "REAPER conectado"/"REAPER desconectado"
 - Mantém o PC acordado durante a chamada (equivalente ao Wake Lock)
 - **Atualização automática**: ao abrir, compara a versão local (`latest.json`, ao lado do exe) com a
   última release do GitHub. Se houver uma nova, mostra o aviso com "Baixar e atualizar": o app baixa

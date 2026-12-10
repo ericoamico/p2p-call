@@ -48,6 +48,9 @@ public sealed class AudioEngine : IDisposable
     /// <summary>Dispositivo onde as vozes remotas tocam (-1 = dispositivo padrão do Windows).</summary>
     public int PlaybackDeviceNumber { get; private set; } = -1;
 
+    /// <summary>Master do REAPER vinda do plugin "P2P Master Send" (somada como o áudio do PC).</summary>
+    public VstAudioBridge? ReaperBridge { get; init; }
+
     public AudioEngine(int bitrateBps)
     {
         // Estéreo por causa do áudio do PC; o microfone (mono) vai igual nos dois canais.
@@ -250,6 +253,7 @@ public sealed class AudioEngine : IDisposable
             }
             // Silenciar corta só o microfone: o áudio do PC compartilhado continua indo.
             _systemAudio?.MixInto(frame);
+            ReaperBridge?.MixInto(frame);
 
             _tap.AddMicSamples(MemoryMarshal.AsBytes(frame));
 
