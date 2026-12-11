@@ -5,6 +5,9 @@ name: Build
 on:
   push:
     branches: [main]
+    # Mudanças só em documentação (README, CLAUDE.md...) não geram uma nova release.
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 permissions:
